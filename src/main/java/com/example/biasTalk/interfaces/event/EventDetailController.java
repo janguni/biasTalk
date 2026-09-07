@@ -1,7 +1,7 @@
 package com.example.biasTalk.interfaces.event;
 
-import com.example.biasTalk.application.event.queryDto.EventDetailQueryResult;
-import com.example.biasTalk.application.event.queryService.EventDetailQueryService;
+import com.example.biasTalk.application.service.queryDto.EventDetailQueryResult;
+import com.example.biasTalk.application.service.queryService.EventDetailQueryService;
 import com.example.biasTalk.interfaces.event.dto.EventDetailRspDto;
 import com.example.biasTalk.interfaces.event.mapper.EventDetailMapper;
 import lombok.RequiredArgsConstructor;

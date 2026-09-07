@@ -1,9 +1,8 @@
-package com.example.biasTalk.application.event.queryService;
+package com.example.biasTalk.application.service.queryService;
 
 import static com.example.biasTalk.domain.exception.ErrorCode.EVENT_NOT_FOUND;
 
-import com.example.biasTalk.application.event.queryDto.EventDetailQueryResult;
-import com.example.biasTalk.domain.celebrity.repository.CelebrityRepository;
+import com.example.biasTalk.application.service.queryDto.EventDetailQueryResult;
 import com.example.biasTalk.domain.event.model.Event;
 import com.example.biasTalk.domain.event.repository.EventRepository;
 import com.example.biasTalk.domain.exception.DomainException;

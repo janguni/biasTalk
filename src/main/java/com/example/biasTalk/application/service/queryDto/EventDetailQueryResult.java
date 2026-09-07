@@ -1,4 +1,4 @@
-package com.example.biasTalk.application.event.queryDto;
+package com.example.biasTalk.application.service.queryDto;
 
 import com.example.biasTalk.domain.celebrity.model.Celebrity;
 import com.example.biasTalk.domain.event.model.Event;
