@@ -11,6 +11,10 @@ target/
 *.war
 *.ear
 *.log
+gradlew
+gradlew.bat
+gradle/*
+.gitattributes
 
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
@@ -44,3 +48,6 @@ target/
 
 ### VS Code ###
 .vscode/
+
+### env ###
+.env
