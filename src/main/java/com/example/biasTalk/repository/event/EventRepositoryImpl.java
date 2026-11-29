@@ -6,7 +6,6 @@ import com.example.biasTalk.domain.celebrity.model.Celebrity;
 import com.example.biasTalk.domain.event.model.Event;
 import com.example.biasTalk.domain.event.repository.EventRepository;
 import com.querydsl.jpa.impl.JPAQueryFactory;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;

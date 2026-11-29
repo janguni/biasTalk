@@ -21,6 +21,8 @@ import java.time.LocalDateTime;
 @EntityListeners(AuditingEntityListener.class)
 public class Event {
 
+    private static final int MAX_EVENT_NAME_LENGTH = 30;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -29,7 +31,7 @@ public class Event {
     @JoinColumn(name = "celebrity_id", nullable = false)
     private Celebrity celebrity;
 
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, length = MAX_EVENT_NAME_LENGTH)
     private String eventName;
 
     @Audited
@@ -55,6 +57,31 @@ public class Event {
     private LocalDateTime modDate;
 
     private Event(Celebrity celebrity, String eventName, EventPeriod eventPeriod, EventStatus status, Integer maxFanCount, Integer maxMinutePerFan) {
+        if (celebrity == null) {
+            throw new IllegalArgumentException("셀럽이 없습니다.");
+        }
+        if (eventName == null || eventName.isBlank()) {
+            throw new IllegalArgumentException("이벤트 명이 없습니다.");
+        }
+        if (eventName.length() > MAX_EVENT_NAME_LENGTH) {
+            throw new IllegalArgumentException("이벤트 명은 " + MAX_EVENT_NAME_LENGTH + "자 이하여야 합니다: " + eventName.length());
+        }
+        if (eventPeriod == null || eventPeriod.getBeginDateTime() == null || eventPeriod.getEndDateTime() == null) {
+            throw new IllegalArgumentException("이벤트 기간이 없습니다.");
+        }
+        if (!eventPeriod.getEndDateTime().isAfter(eventPeriod.getBeginDateTime())) {
+            throw new IllegalArgumentException("이벤트 종료 일시는 시작 일시 이후여야 합니다.");
+        }
+        if (status == null) {
+            throw new IllegalArgumentException("이벤트 상태가 없습니다.");
+        }
+        if (maxFanCount == null || maxFanCount <= 0) {
+            throw new IllegalArgumentException("최대 참여 가능 팬 수가 올바르지 않습니다: " + maxFanCount);
+        }
+        if (maxMinutePerFan == null || maxMinutePerFan <= 0) {
+            throw new IllegalArgumentException("팬 당 최대 대화 시간이 올바르지 않습니다: " + maxMinutePerFan);
+        }
+
         this.celebrity = celebrity;
         this.eventName = eventName;
         this.eventPeriod = eventPeriod;

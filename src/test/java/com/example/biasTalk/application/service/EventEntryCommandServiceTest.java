@@ -4,74 +4,129 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.example.biasTalk.application.service.commandDto.EventEntryCommand;
 import com.example.biasTalk.application.service.commandService.EventEntryCommandService;
+import com.example.biasTalk.domain.event.model.SeatReservationResult;
+import com.example.biasTalk.domain.exception.DomainException;
+import com.example.biasTalk.domain.exception.ErrorCode;
+import com.example.biasTalk.repository.event.RedisEventSeatRepository;
+import com.example.biasTalk.repository.event.SoldOutEventCache;
+import java.time.LocalDateTime;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 
-@ExtendWith(MockitoExtension.class)
-public class EventEntryCommandServiceTest {
+@Testcontainers
+class EventEntryCommandServiceTest {
 
-	@InjectMocks
+	private static final long EVENT_ID = 1L;
+	private static final int FAN_COUNT = 50;
+	private static final int REMAIN_COUNT = 10;
+
+	@Container
+	static final GenericContainer<?> REDIS = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+		.withExposedPorts(6379);
+
+	private RedisTemplate<String, String> redisTemplate;
+	private RedisEventSeatRepository seatRepository;
 	private EventEntryCommandService eventEntryService;
+	private LettuceConnectionFactory connectionFactory;
 
-	@DisplayName("이벤트의 최대 팬 수의 3배 정도의 신청가지만 이벤트 신청으로 저장한다.")
+	@BeforeEach
+	void setUp() {
+		connectionFactory = new LettuceConnectionFactory(
+			new RedisStandaloneConfiguration(REDIS.getHost(), REDIS.getMappedPort(6379))
+		);
+		connectionFactory.afterPropertiesSet();
+
+		redisTemplate = new RedisTemplate<>();
+		redisTemplate.setConnectionFactory(connectionFactory);
+		redisTemplate.setKeySerializer(new StringRedisSerializer());
+		redisTemplate.setValueSerializer(new StringRedisSerializer());
+		redisTemplate.setHashKeySerializer(new StringRedisSerializer());
+		redisTemplate.setHashValueSerializer(new StringRedisSerializer());
+		redisTemplate.afterPropertiesSet();
+
+		redisTemplate.getConnectionFactory().getConnection().serverCommands().flushAll();
+
+		seatRepository = new RedisEventSeatRepository(redisTemplate, new SoldOutEventCache());
+		eventEntryService = new EventEntryCommandService(seatRepository);
+
+		// eventId=1 좌석을 remainCount만큼 오픈
+		seatRepository.open(EVENT_ID, REMAIN_COUNT);
+	}
+
+	@AfterEach
+	void tearDown() {
+		if (connectionFactory != null) {
+			connectionFactory.destroy();
+		}
+	}
+
+	@DisplayName("50명이 동시에 신청해도 잔여석(10)만큼만 성공해야 한다")
 	@Test
-	void saveEventApplication() {
-
-		int maxFanCount = 10;
-		int passFanCount = maxFanCount * 3;
-		int fanCount = 50;
-		long eventId = 1L;
-
-		ExecutorService executor = Executors.newFixedThreadPool(fanCount);
-		CyclicBarrier barrier = new CyclicBarrier(fanCount);
-		CountDownLatch latch = new CountDownLatch(fanCount);
+	void applyEventEntry_concurrent() throws InterruptedException {
+		ExecutorService executor = Executors.newFixedThreadPool(FAN_COUNT);
+		CyclicBarrier barrier = new CyclicBarrier(FAN_COUNT);
+		CountDownLatch latch = new CountDownLatch(FAN_COUNT);
 
 		AtomicInteger successCount = new AtomicInteger();
-		AtomicInteger failCount = new AtomicInteger();
+		AtomicInteger fullCount = new AtomicInteger();
+		AtomicInteger otherFailCount = new AtomicInteger();
 
-		for (int i = 0; i < fanCount; i++) {
-
-			int finalI = i;
+		for (int i = 0; i < FAN_COUNT; i++) {
+			long fanId = i + 1L;
 			executor.execute(() -> {
 				try {
 					barrier.await();
 				} catch (InterruptedException | BrokenBarrierException e) {
 					Thread.currentThread().interrupt();
+					latch.countDown();
+					return;
 				}
 
-				EventEntryCommand command = new EventEntryCommand(eventId, (long) (finalI + 1));
-				int result = eventEntryService.applyEventEntry(command);
-
-				if (result > 0) {
+				EventEntryCommand command = new EventEntryCommand(EVENT_ID, fanId);
+				try {
+					eventEntryService.applyEventEntry(command);
 					successCount.getAndIncrement();
-				} else {
-					failCount.getAndIncrement();
+				} catch (DomainException e) {
+					if (e.getErrorCode() == ErrorCode.EVENT_ENTRY_FULL) {
+						fullCount.getAndIncrement();
+					} else {
+						otherFailCount.getAndIncrement();
+					}
+				} catch (Exception e) {
+					otherFailCount.getAndIncrement();
 				}
 
 				latch.countDown();
 			});
 		}
 
-		try {
-			latch.await();
-		} catch (InterruptedException e) {
-			throw new RuntimeException(e);
-		}
-		executor.shutdown();
+		boolean completed = latch.await(30, TimeUnit.SECONDS);
+		executor.shutdownNow();
+		assertThat(completed).isTrue();
 
-		assertThat(successCount.get()).isEqualTo(passFanCount);
-		assertThat(failCount.get()).isEqualTo(fanCount - passFanCount);
+		assertThat(successCount.get()).isEqualTo(REMAIN_COUNT);
+		assertThat(fullCount.get()).isEqualTo(FAN_COUNT - REMAIN_COUNT);
+		assertThat(otherFailCount.get()).isZero();
+
+		// 잔여석이 모두 소진되어 추가 신청은 마감 처리되어야 한다
+		assertThat(seatRepository.reserveAndSubmit(EVENT_ID, FAN_COUNT + 1L, LocalDateTime.now()).result())
+			.isEqualTo(SeatReservationResult.SOLD_OUT);
 	}
-
-
 }
