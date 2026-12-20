@@ -1,7 +1,6 @@
 package com.example.biasTalk.interfaces.subscription.dto;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
