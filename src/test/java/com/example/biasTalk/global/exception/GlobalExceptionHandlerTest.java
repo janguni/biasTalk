@@ -24,12 +24,12 @@ class GlobalExceptionHandlerTest {
 
 		@GetMapping("/domain")
 		void domain() {
-			throw new DomainException(ErrorCode.EVENT_ENTRY_FULL);
+			throw new DomainException(ErrorCode.FAN_CHAT_ENTRY_FULL);
 		}
 
 		@GetMapping("/illegal")
 		void illegal() {
-			throw new IllegalArgumentException("이벤트 ID가 올바르지 않습니다: 0");
+			throw new IllegalArgumentException("팬 채팅 ID가 올바르지 않습니다: 0");
 		}
 
 		@GetMapping("/path/{id}")
@@ -55,7 +55,7 @@ class GlobalExceptionHandlerTest {
 		mockMvc.perform(get("/domain"))
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.code").value("E004"))
-			.andExpect(jsonPath("$.message").value("이벤트 정원이 마감되었습니다."));
+			.andExpect(jsonPath("$.message").value("팬 채팅 정원이 마감되었습니다."));
 	}
 
 	@DisplayName("IllegalArgumentException 은 400 과 예외 메시지로 응답한다")
@@ -64,7 +64,7 @@ class GlobalExceptionHandlerTest {
 		mockMvc.perform(get("/illegal"))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.code").value("C001"))
-			.andExpect(jsonPath("$.message").value("이벤트 ID가 올바르지 않습니다: 0"));
+			.andExpect(jsonPath("$.message").value("팬 채팅 ID가 올바르지 않습니다: 0"));
 	}
 
 	@DisplayName("경로 변수 타입이 맞지 않으면 400 으로 응답한다")

@@ -25,7 +25,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            // TODO: 이벤트 등록은 관리자만 할 수 있도록 제한
+            // TODO: 팬 채팅 등록은 관리자만 할 수 있도록 제한
             .authorizeHttpRequests(auth -> auth
                 .anyRequest().permitAll()
             );
