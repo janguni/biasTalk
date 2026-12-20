@@ -1,6 +1,5 @@
 package com.example.biasTalk.domain.event.model;
 
-import com.example.biasTalk.domain.fan.model.Fan;
 import com.example.biasTalk.enums.EventEntryStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -26,15 +25,17 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @Entity
 @Table(
 	name = "event_entry",
-	uniqueConstraints = @UniqueConstraint(name = EventEntry.UK_EVENT_FAN, columnNames = {"event_id", "fan_id"})
+	uniqueConstraints = @UniqueConstraint(name = EventEntry.UK_EVENT_EMAIL, columnNames = {"event_id", "email"})
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EntityListeners(AuditingEntityListener.class)
 public class EventEntry { // TODO: 주기적으로 삭제 ?
 
-	/** 한 이벤트에 팬은 한 번만 신청 가능 (event_id + fan_id 유니크) */
-	public static final String UK_EVENT_FAN = "uk_event_entry_event_fan";
+	/** 한 이벤트에 같은 이메일로 한 번만 신청 가능 (event_id + email 유니크) */
+	public static final String UK_EVENT_EMAIL = "uk_event_entry_event_email";
+	public static final int MAX_EMAIL_LENGTH = 254;
+	public static final int MAX_NICKNAME_LENGTH = 12;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,9 +45,11 @@ public class EventEntry { // TODO: 주기적으로 삭제 ?
 	@JoinColumn(name = "event_id", nullable = false)
 	private Event event;
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "fan_id", nullable = false)
-	private Fan fan;
+	@Column(name = "email", nullable = false, length = MAX_EMAIL_LENGTH)
+	private String email;
+
+	@Column(name = "nickname", nullable = false, length = MAX_NICKNAME_LENGTH)
+	private String nickname;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "status", nullable = false, length = 20)
@@ -65,12 +68,15 @@ public class EventEntry { // TODO: 주기적으로 삭제 ?
 	@LastModifiedDate
 	private LocalDateTime modDate;
 
-	public EventEntry(Event event, Fan fan, int entryOrder, LocalDateTime appliedAt) {
+	public EventEntry(Event event, String email, String nickname, int entryOrder, LocalDateTime appliedAt) {
 		if (event == null) {
 			throw new IllegalArgumentException("이벤트가 없습니다.");
 		}
-		if (fan == null) {
-			throw new IllegalArgumentException("팬이 없습니다.");
+		if (email == null || email.isBlank()) {
+			throw new IllegalArgumentException("이메일이 없습니다.");
+		}
+		if (nickname == null || nickname.isBlank()) {
+			throw new IllegalArgumentException("닉네임이 없습니다.");
 		}
 		if (entryOrder <= 0) {
 			throw new IllegalArgumentException("이벤트 입장 순서가 올바르지 않습니다: " + entryOrder);
@@ -80,7 +86,8 @@ public class EventEntry { // TODO: 주기적으로 삭제 ?
 		}
 
 		this.event = event;
-		this.fan = fan;
+		this.email = email;
+		this.nickname = nickname;
 		this.status = EventEntryStatus.APPLIED;
 		this.entryOrder = entryOrder;
 		this.appliedAt = appliedAt;

@@ -19,19 +19,7 @@ public class Celebrity {
     @Column(nullable = false, length = 20)
     private String name;
 
-    @Column(nullable = false, unique = true)
-    private String loginId;
-
-    @Column(nullable = false)
-    private String password;
-
     public Celebrity(String name) {
         this.name = name;
-    }
-
-    public Celebrity(String name, String loginId, String password) {
-        this.name = name;
-        this.loginId = loginId;
-        this.password = password;
     }
 }

@@ -2,7 +2,6 @@ package com.example.testData;
 
 import com.example.biasTalk.domain.celebrity.model.Celebrity;
 import com.example.biasTalk.domain.event.model.Event;
-import com.example.biasTalk.domain.fan.model.Fan;
 import java.time.LocalDateTime;
 import org.springframework.test.util.ReflectionTestUtils;
 

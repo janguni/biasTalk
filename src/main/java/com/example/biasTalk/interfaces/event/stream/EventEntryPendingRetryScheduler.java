@@ -76,6 +76,6 @@ public class EventEntryPendingRetryScheduler {
 
 		deadLetterPublisher.publish(id, fields, "재처리 " + MAX_DELIVERY_COUNT + "회 실패");
 
-		log.error("streamId={} {}회 처리 실패로 dead letter 스트림으로 이동 fields={}", id, MAX_DELIVERY_COUNT, fields);
+		log.error("streamId={} {}회 처리 실패로 dead letter 스트림으로 이동 eventId={}, entryOrder={}", id, MAX_DELIVERY_COUNT, fields.get("eventId"), fields.get("entryOrder"));
 	}
 }

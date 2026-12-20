@@ -3,10 +3,11 @@
 -- KEYS[1] : 참여자 Set 키          (예: event:1001:participants)
 -- KEYS[2] : 남은 자리 수 키        (예: event:1001:remain)
 -- KEYS[3] : 신청 내역 스트림 키    (예: event:1001:entryStream)
--- ARGV[1] : 팬 ID
+-- ARGV[1] : 이메일
 -- ARGV[2] : 이벤트 ID
 -- ARGV[3] : 신청 일시
 -- ARGV[4] : 스트림 최대 길이 (근사치)
+-- ARGV[5] : 닉네임
 --
 -- 반환값
 --  >=1 : 선점 성공. 값은 입장 순서 (참여자 등록 + 남은 자리 -1 + 스트림 적재 처리됨)
@@ -48,7 +49,8 @@ local order = redis.call('SCARD', KEYS[1])
 -- 8. 신청 내역을 스트림에 적재 (소비자가 DB에 저장)
 redis.call('XADD', KEYS[3], 'MAXLEN', '~', ARGV[4], '*',
     'eventId', ARGV[2],
-    'fanId', ARGV[1],
+    'email', ARGV[1],
+    'nickname', ARGV[5],
     'entryOrder', order,
     'appliedAt', ARGV[3])
 

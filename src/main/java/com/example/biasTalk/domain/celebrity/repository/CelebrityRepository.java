@@ -11,6 +11,4 @@ public interface CelebrityRepository {
      * @return Optional 연예인
      */
     Optional<Celebrity> findById(Long id);
-    Optional<Celebrity> findByLoginId(String loginId);
-    Celebrity save(String name, String loginId, String password);
 }

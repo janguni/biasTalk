@@ -54,7 +54,8 @@ class EventEntryStreamProcessorTest {
 	private Map<String, String> validFields() {
 		Map<String, String> fields = new HashMap<>();
 		fields.put("eventId", "1");
-		fields.put("fanId", "100");
+		fields.put("email", "fan@example.com");
+		fields.put("nickname", "팬");
 		fields.put("entryOrder", "3");
 		fields.put("appliedAt", "2026-11-23T12:00:00");
 		return fields;
@@ -124,10 +125,10 @@ class EventEntryStreamProcessorTest {
 		return new DataIntegrityViolationException("제약 위반", cause);
 	}
 
-	@DisplayName("(eventId, fanId) 유니크 제약 위반이면 이미 저장된 것으로 보고 ACK 한다")
+	@DisplayName("(eventId, email) 유니크 제약 위반이면 이미 저장된 것으로 보고 ACK 한다")
 	@Test
 	void ackWhenDuplicateEntry() {
-		willThrow(constraintViolation("event_entry." + EventEntry.UK_EVENT_FAN)).given(saveService).saveEntry(any());
+		willThrow(constraintViolation("event_entry." + EventEntry.UK_EVENT_EMAIL)).given(saveService).saveEntry(any());
 
 		boolean result = processor.process(ID, validFields());
 

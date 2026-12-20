@@ -66,8 +66,12 @@ class RedisEventSeatRepositoryTest {
 
 	private static final LocalDateTime APPLIED_AT = LocalDateTime.of(2026, 11, 23, 12, 0);
 
-	private SeatReservation reserve(long eventId, long fanId) {
-		return seatRepository.reserveAndSubmit(eventId, fanId, APPLIED_AT);
+	private static String emailOf(long fanNo) {
+		return "fan" + fanNo + "@example.com";
+	}
+
+	private SeatReservation reserve(long eventId, long fanNo) {
+		return seatRepository.reserveAndSubmit(eventId, emailOf(fanNo), "팬" + fanNo, APPLIED_AT);
 	}
 
 	private List<MapRecord<String, Object, Object>> streamRecords() {
@@ -123,7 +127,8 @@ class RedisEventSeatRepositoryTest {
 		assertThat(records).hasSize(2);
 		assertThat(records.get(1).getValue()).isEqualTo(Map.of(
 			"eventId", "1",
-			"fanId", "200",
+			"email", emailOf(200L),
+			"nickname", "팬200",
 			"entryOrder", "2",
 			"appliedAt", APPLIED_AT.toString()
 		));
@@ -152,7 +157,7 @@ class RedisEventSeatRepositoryTest {
 		assertThat(redisTemplate.getExpire(EventRedisKeys.participantsKey(1L))).isPositive();
 	}
 
-	@DisplayName("같은 팬이 다시 선점하면 ALREADY_RESERVED를 반환하고 잔여석은 그대로다")
+	@DisplayName("같은 이메일로 다시 선점하면 ALREADY_RESERVED를 반환하고 잔여석은 그대로다")
 	@Test
 	void reserveTwiceReturnsAlreadyReserved() {
 		seatRepository.open(1L, 5);
@@ -208,12 +213,12 @@ class RedisEventSeatRepositoryTest {
 		java.util.Set<Integer> orders = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
 		for (int i = 0; i < requestCount; i++) {
-			long fanId = i + 1L;
+			long fanNo = i + 1L;
 			executor.execute(() -> {
 				ready.countDown();
 				try {
 					start.await();
-					SeatReservation reservation = reserve(eventId, fanId);
+					SeatReservation reservation = reserve(eventId, fanNo);
 					if (reservation.result() == SeatReservationResult.RESERVED) {
 						successCount.incrementAndGet();
 						orders.add(reservation.entryOrder());

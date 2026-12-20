@@ -1,7 +1,6 @@
 package com.example.testData;
 
 import com.example.biasTalk.domain.celebrity.model.Celebrity;
-import com.example.biasTalk.domain.fan.model.Fan;
 import org.springframework.test.util.ReflectionTestUtils;
 
 public class CelebrityTestData {

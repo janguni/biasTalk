@@ -52,7 +52,7 @@ public class RedisEventSeatRepository implements EventSeatRepository {
 	}
 
 	@Override
-	public SeatReservation reserveAndSubmit(long eventId, long fanId, LocalDateTime appliedAt) {
+	public SeatReservation reserveAndSubmit(long eventId, String email, String nickname, LocalDateTime appliedAt) {
 		// 마감된 이벤트면 Redis까지 가지 않고 바로 거절
 		if (soldOutEventCache.isSoldOut(eventId)) {
 			return SeatReservation.failed(SeatReservationResult.SOLD_OUT);
@@ -65,10 +65,11 @@ public class RedisEventSeatRepository implements EventSeatRepository {
 				EventRedisKeys.remainKey(eventId),
 				EventRedisKeys.entryStreamKey()
 			),
-			String.valueOf(fanId),
+			email,
 			String.valueOf(eventId),
 			appliedAt.toString(),
-			String.valueOf(ENTRY_STREAM_MAX_LENGTH)
+			String.valueOf(ENTRY_STREAM_MAX_LENGTH),
+			nickname
 		);
 
 		if (result == null) {
