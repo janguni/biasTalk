@@ -36,7 +36,7 @@ public class EventEntryStreamProcessor {
 	 *     이벤트 신청 내역 저장
 	 * </p>
 	 * @param id 스트림 메시지 ID
-	 * @param fields 메시지 내용 (eventId, fanId, entryOrder, appliedAt)
+	 * @param fields 메시지 내용 (eventId, email, nickname, entryOrder, appliedAt)
 	 * @return 처리(ACK) 완료 여부
 	 * <p>true: 성공 또는 재신청이 불가한 경우</p>
 	 * <p>false: DB 연결 실패 등으로 인해 재신청이 필요한 경우</p>
@@ -54,12 +54,12 @@ public class EventEntryStreamProcessor {
 
 			// 이벤트 신청 처리가 더이상 불가한 경우 dead letter로 이동
 			if (isNonRetryable(e)) {
-				log.error("streamId={} 신청 내역 저장 실패 (재처리 불가, dead letter 이동) fields={}", id, fields, e);
+				log.error("streamId={} 신청 내역 저장 실패 (재처리 불가, dead letter 이동) eventId={}, entryOrder={}", id, fields.get("eventId"), fields.get("entryOrder"), e);
 				deadLetterPublisher.publish(id, fields, e.getMessage());
 				return true;
 			}
 
-			log.error("streamId={} 신청 내역 저장 실패 (재처리 대상) fields={}", id, fields, e);
+			log.error("streamId={} 신청 내역 저장 실패 (재처리 대상) eventId={}, entryOrder={}", id, fields.get("eventId"), fields.get("entryOrder"), e);
 			return false;
 		}
 
@@ -72,7 +72,7 @@ public class EventEntryStreamProcessor {
 	}
 
 	/**
-	 * (eventId, fanId) 유니크 제약 위반인지 판단
+	 * (eventId, email) 유니크 제약 위반인지 판단
 	 * <p>DataIntegrityViolationException 은 FK, NOT NULL 위반 등도 포함하므로, 위반한 제약 이름까지 확인한다.</p>
 	 * <p>MySQL 은 제약 이름을 "테이블명.제약명" 형태로 줄 수 있어 포함 여부로 비교한다.</p>
 	 */
@@ -83,7 +83,7 @@ public class EventEntryStreamProcessor {
 		for (Throwable t = e; t != null; t = t.getCause()) {
 			if (t instanceof ConstraintViolationException cve
 				&& cve.getConstraintName() != null
-				&& cve.getConstraintName().toLowerCase().contains(EventEntry.UK_EVENT_FAN)) {
+				&& cve.getConstraintName().toLowerCase().contains(EventEntry.UK_EVENT_EMAIL)) {
 				return true;
 			}
 		}
@@ -94,7 +94,7 @@ public class EventEntryStreamProcessor {
 	 * 재처리해도 결과가 같은 실패인지 판단
 	 * <p>IllegalArgumentException: 커맨드 생성 시 값 검증 실패, 숫자 변환 실패(NumberFormatException)</p>
 	 * <p>DateTimeParseException: appliedAt 형식 오류</p>
-	 * <p>DomainException: 없는 이벤트/팬 (EVENT_NOT_FOUND, FAN_NOT_FOUND)</p>
+	 * <p>DomainException: 없는 이벤트 (EVENT_NOT_FOUND)</p>
 	 * <p>DataIntegrityViolationException: 유니크 제약 외의 무결성 위반 (FK, NOT NULL 등)</p>
 	 */
 	private boolean isNonRetryable(Exception e) {

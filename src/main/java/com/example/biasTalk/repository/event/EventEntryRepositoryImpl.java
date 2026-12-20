@@ -33,8 +33,8 @@ public class EventEntryRepositoryImpl implements EventEntryRepository {
     }
 
     @Override
-    public boolean existsByEventIdAndFanId(long eventId, long fanId) {
-        return eventJpaRepository.existsByEventIdAndFanId(eventId, fanId);
+    public boolean existsByEventIdAndEmail(long eventId, String email) {
+        return eventJpaRepository.existsByEventIdAndEmail(eventId, email);
     }
 
 }

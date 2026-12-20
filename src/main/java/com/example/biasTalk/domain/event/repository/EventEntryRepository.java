@@ -12,8 +12,8 @@ public interface EventEntryRepository {
     /**
      * 이벤트 신청 내역 존재 확인
      * @param eventId 이벤트 ID
-     * @param fanId 팬 ID
+     * @param email 이메일
      * @return 이벤트 신청 내역 존재 여부
      */
-    boolean existsByEventIdAndFanId(long eventId, long fanId);
+    boolean existsByEventIdAndEmail(long eventId, String email);
 }

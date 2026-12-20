@@ -89,7 +89,7 @@ class EventEntryCommandServiceTest {
 		AtomicInteger otherFailCount = new AtomicInteger();
 
 		for (int i = 0; i < FAN_COUNT; i++) {
-			long fanId = i + 1L;
+			String email = "fan" + i + "@example.com";
 			executor.execute(() -> {
 				try {
 					barrier.await();
@@ -99,7 +99,7 @@ class EventEntryCommandServiceTest {
 					return;
 				}
 
-				EventEntryCommand command = new EventEntryCommand(EVENT_ID, fanId);
+				EventEntryCommand command = new EventEntryCommand(EVENT_ID, email, "팬");
 				try {
 					eventEntryService.applyEventEntry(command);
 					successCount.getAndIncrement();
@@ -126,7 +126,7 @@ class EventEntryCommandServiceTest {
 		assertThat(otherFailCount.get()).isZero();
 
 		// 잔여석이 모두 소진되어 추가 신청은 마감 처리되어야 한다
-		assertThat(seatRepository.reserveAndSubmit(EVENT_ID, FAN_COUNT + 1L, LocalDateTime.now()).result())
+		assertThat(seatRepository.reserveAndSubmit(EVENT_ID, "late@example.com", "팬", LocalDateTime.now()).result())
 			.isEqualTo(SeatReservationResult.SOLD_OUT);
 	}
 }

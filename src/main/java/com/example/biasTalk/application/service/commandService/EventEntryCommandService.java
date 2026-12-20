@@ -32,13 +32,12 @@ public class EventEntryCommandService {
 	 */
 	public int applyEventEntry(EventEntryCommand command) {
 		long eventId = command.eventId();
-		long fanId = command.fanId();
 		LocalDateTime appliedAt = LocalDateTime.now();
 
-		SeatReservation reservation = eventSeatRepository.reserveAndSubmit(eventId, fanId, appliedAt);
+		SeatReservation reservation = eventSeatRepository.reserveAndSubmit(eventId, command.email(), command.nickname(), appliedAt);
 
 		switch (reservation.result()) {
-			case RESERVED -> log.debug("eventId={}, fanId={} 신청 접수 (입장 순서={})", eventId, fanId, reservation.entryOrder());
+			case RESERVED -> log.debug("eventId={} 신청 접수 (입장 순서={})", eventId, reservation.entryOrder());
 			case ALREADY_RESERVED -> throw new DomainException(ALREADY_APPLIED_ENTRY);
 			case SOLD_OUT -> throw new DomainException(EVENT_ENTRY_FULL);
 			case EVENT_NOT_FOUND -> throw new DomainException(EVENT_NOT_FOUND);

@@ -32,8 +32,9 @@ public class EventEntryController {
 	public ResponseEntity<EventEntryRspDto> applyEntry(
 		@PathVariable Long eventId,
 		@RequestBody EventEntryReqDto requestDto) {
-		// 신청 (선착순 요청이 몰리므로 DB를 조회하지 않음, 팬 존재 여부는 비동기 저장 시 확인)
-		int entryOrder = eventEntryCommandService.applyEventEntry(new EventEntryCommand(eventId, requestDto.fanId()));
+		// 신청 (선착순 요청이 몰리므로 DB를 조회하지 않음)
+		int entryOrder = eventEntryCommandService.applyEventEntry(
+			new EventEntryCommand(eventId, requestDto.email(), requestDto.nickname()));
 
 		return ResponseEntity.ok(new EventEntryRspDto(entryOrder));
 	}

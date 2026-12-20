@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EventEntryJpaRepository extends JpaRepository<EventEntry, Long> {
 
-	boolean existsByEventIdAndFanId(Long eventId, Long fanId);
+	boolean existsByEventIdAndEmail(Long eventId, String email);
 }

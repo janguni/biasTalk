@@ -10,8 +10,7 @@ public enum ErrorCode {
     // Common
     INVALID_INPUT_VALUE(HttpStatus.BAD_REQUEST, "C001", "잘못된 입력값입니다."),
 
-    // Member (Fan, Celebrity)
-    FAN_NOT_FOUND(HttpStatus.NOT_FOUND, "M001", "팬을 찾을 수 없습니다."),
+    // Celebrity
     CELEBRITY_NOT_FOUND(HttpStatus.NOT_FOUND, "M002", "셀럽을 찾을 수 없습니다."),
 
     // Event
