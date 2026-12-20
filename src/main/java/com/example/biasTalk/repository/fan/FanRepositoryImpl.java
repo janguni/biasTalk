@@ -38,11 +38,4 @@ public class FanRepositoryImpl implements FanRepository {
     public Optional<Fan> findById(Long id) {
         return celebrityJpaRepository.findById(id);
     }
-
-    @Override
-    public Optional<Fan> findByUniqueId(String uniqueId) {
-        return Optional.ofNullable(queryFactory.selectFrom(fan)
-            .where(fan.uniqueId.eq(uniqueId))
-            .fetchOne());
-    }
 }

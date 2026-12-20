@@ -15,7 +15,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 /**
  * 전역 예외 처리
  * <p>컨트롤러에서 발생한 예외를 ErrorResponse(code, message) 형태의 응답으로 변환한다.</p>
- * <p>JWT 인증 필터 등 컨트롤러 밖(필터)에서 발생한 예외는 처리하지 않는다.</p>
+ * <p>컨트롤러 밖(필터)에서 발생한 예외는 처리하지 않는다.</p>
  */
 @RestControllerAdvice
 @Slf4j

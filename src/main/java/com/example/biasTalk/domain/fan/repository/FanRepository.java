@@ -10,5 +10,4 @@ public interface FanRepository {
     boolean existsByEmail(String email);
     Fan save(Fan fan);
     Optional<Fan> findById(Long id);
-    Optional<Fan> findByUniqueId(String uniqueId);
 }
