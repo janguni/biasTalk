@@ -3,10 +3,10 @@ package com.example.biasTalk.application.service.commandService;
 import static com.example.biasTalk.domain.exception.ErrorCode.FAN_CHAT_NOT_FOUND;
 
 import com.example.biasTalk.application.service.commandDto.FanChatEntrySaveCommand;
-import com.example.biasTalk.domain.fanchat.model.FanChat;
+import com.example.biasTalk.domain.fanchat.model.FanChatInfo;
 import com.example.biasTalk.domain.fanchat.model.FanChatEntry;
 import com.example.biasTalk.domain.fanchat.repository.FanChatEntryRepository;
-import com.example.biasTalk.domain.fanchat.repository.FanChatRepository;
+import com.example.biasTalk.domain.fanchat.repository.FanChatInfoRepository;
 import com.example.biasTalk.domain.exception.DomainException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class FanChatEntrySaveCommandService {
 
 	private final FanChatEntryRepository fanChatEntryRepository;
-	private final FanChatRepository fanChatRepository;
+	private final FanChatInfoRepository fanChatInfoRepository;
 
 	/**
 	 * 팬 채팅 신청 내역 저장
@@ -40,9 +40,9 @@ public class FanChatEntrySaveCommandService {
 			return;
 		}
 
-		FanChat fanChat = fanChatRepository.findById(command.fanChatId())
+		FanChatInfo fanChatInfo = fanChatInfoRepository.findById(command.fanChatId())
 			.orElseThrow(() -> new DomainException(FAN_CHAT_NOT_FOUND));
 
-		fanChatEntryRepository.save(new FanChatEntry(fanChat, command.email(), command.nickname(), command.entryOrder(), command.appliedAt()));
+		fanChatEntryRepository.save(new FanChatEntry(fanChatInfo, command.email(), command.nickname(), command.entryOrder(), command.appliedAt()));
 	}
 }

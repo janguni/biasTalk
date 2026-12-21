@@ -3,8 +3,8 @@ package com.example.biasTalk.application.service.queryService;
 import static com.example.biasTalk.domain.exception.ErrorCode.FAN_CHAT_NOT_FOUND;
 
 import com.example.biasTalk.application.service.queryDto.FanChatDetailQueryResult;
-import com.example.biasTalk.domain.fanchat.model.FanChat;
-import com.example.biasTalk.domain.fanchat.repository.FanChatRepository;
+import com.example.biasTalk.domain.fanchat.model.FanChatInfo;
+import com.example.biasTalk.domain.fanchat.repository.FanChatInfoRepository;
 import com.example.biasTalk.domain.exception.DomainException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,12 +15,12 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class FanChatDetailQueryService {
 
-	private final FanChatRepository fanChatRepository;
+	private final FanChatInfoRepository fanChatInfoRepository;
 
 	public FanChatDetailQueryResult getFanChatDetail(Long fanChatId) {
-		FanChat fanChat = fanChatRepository.findById(fanChatId).orElseThrow(
+		FanChatInfo fanChatInfo = fanChatInfoRepository.findById(fanChatId).orElseThrow(
 			() -> new DomainException(FAN_CHAT_NOT_FOUND));
-		return FanChatDetailQueryResult.of(fanChat);
+		return FanChatDetailQueryResult.of(fanChatInfo);
 	}
 
 }

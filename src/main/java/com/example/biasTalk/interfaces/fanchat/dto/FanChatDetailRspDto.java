@@ -1,11 +1,11 @@
 package com.example.biasTalk.interfaces.fanchat.dto;
 
-import com.example.biasTalk.domain.fanchat.model.FanChatPeriod;
 import com.example.biasTalk.enums.FanChatStatus;
+import java.time.LocalDateTime;
 
 public record FanChatDetailRspDto(
     String fanChatName,
-    FanChatPeriod fanChatPeriod,
+    LocalDateTime beginDateTime,
     FanChatConstraintInfo fanChatConstraintInfo,
     FanChatStatus status,
     CelebrityInfo celebrityInfo

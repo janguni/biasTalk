@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
  * 팬 채팅 등록 커맨드
  */
 public record FanChatRegisterCommand(
+	Long adminId,
 	String fanChatName,
 	LocalDateTime beginDateTime,
 	int maxFanCount,
@@ -16,6 +17,9 @@ public record FanChatRegisterCommand(
 	 * <p>요청에 값이 없으면 매퍼가 숫자는 0, 객체는 null 로 채우므로 함께 걸러진다.</p>
 	 */
 	public FanChatRegisterCommand {
+		if (adminId == null) {
+			throw new IllegalArgumentException("관리자 ID가 없습니다.");
+		}
 		if (fanChatName == null || fanChatName.isBlank()) {
 			throw new IllegalArgumentException("팬 채팅 명이 없습니다.");
 		}

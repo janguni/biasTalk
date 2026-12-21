@@ -1,6 +1,6 @@
 package com.example.biasTalk.repository.fanchat;
 
-import com.example.biasTalk.domain.fanchat.model.FanChat;
+import com.example.biasTalk.domain.fanchat.model.FanChatInfo;
 import com.example.biasTalk.domain.fanchat.model.FanChatEntry;
 import com.example.biasTalk.domain.fanchat.model.QFanChatEntry;
 import com.example.biasTalk.domain.fanchat.repository.FanChatEntryRepository;
@@ -15,26 +15,26 @@ import org.springframework.stereotype.Repository;
 public class FanChatEntryRepositoryImpl implements FanChatEntryRepository {
 
     private final JPAQueryFactory queryFactory;
-    private final FanChatEntryJpaRepository fanChatJpaRepository;
+    private final FanChatEntryJpaRepository fanChatEntryJpaRepository;
 
     @Override
-    public FanChatEntry save(FanChatEntry fanChat) {
-        return fanChatJpaRepository.save(fanChat);
+    public FanChatEntry save(FanChatEntry fanChatEntry) {
+        return fanChatEntryJpaRepository.save(fanChatEntry);
     }
 
     @Override
-    public long countByFanChatId(@NonNull FanChat fanChat) {
+    public long countByFanChatId(@NonNull FanChatInfo fanChatInfo) {
         Long count = queryFactory.select(QFanChatEntry.fanChatEntry.count())
             .from(QFanChatEntry.fanChatEntry)
             .where(QFanChatEntry.fanChatEntry.status.ne(FanChatEntryStatus.CANCEL)
-                .and(QFanChatEntry.fanChatEntry.fanChat.eq(fanChat)))
+                .and(QFanChatEntry.fanChatEntry.fanChatInfo.eq(fanChatInfo)))
             .fetchOne();
         return count != null ? count : 0L;
     }
 
     @Override
     public boolean existsByFanChatIdAndEmail(long fanChatId, String email) {
-        return fanChatJpaRepository.existsByFanChatIdAndEmail(fanChatId, email);
+        return fanChatEntryJpaRepository.existsByFanChatInfoIdAndEmail(fanChatId, email);
     }
 
 }

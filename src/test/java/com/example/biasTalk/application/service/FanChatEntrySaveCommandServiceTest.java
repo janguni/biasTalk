@@ -10,10 +10,10 @@ import static org.mockito.Mockito.verify;
 
 import com.example.biasTalk.application.service.commandDto.FanChatEntrySaveCommand;
 import com.example.biasTalk.application.service.commandService.FanChatEntrySaveCommandService;
-import com.example.biasTalk.domain.fanchat.model.FanChat;
+import com.example.biasTalk.domain.fanchat.model.FanChatInfo;
 import com.example.biasTalk.domain.fanchat.model.FanChatEntry;
 import com.example.biasTalk.domain.fanchat.repository.FanChatEntryRepository;
-import com.example.biasTalk.domain.fanchat.repository.FanChatRepository;
+import com.example.biasTalk.domain.fanchat.repository.FanChatInfoRepository;
 import com.example.biasTalk.domain.exception.DomainException;
 import com.example.biasTalk.domain.exception.ErrorCode;
 import com.example.biasTalk.enums.FanChatEntryStatus;
@@ -31,29 +31,29 @@ class FanChatEntrySaveCommandServiceTest {
 	private static final FanChatEntrySaveCommand COMMAND = new FanChatEntrySaveCommand(1L, EMAIL, "팬", 3, APPLIED_AT);
 
 	private FanChatEntryRepository fanChatEntryRepository;
-	private FanChatRepository fanChatRepository;
+	private FanChatInfoRepository fanChatInfoRepository;
 	private FanChatEntrySaveCommandService service;
 
 	@BeforeEach
 	void setUp() {
 		fanChatEntryRepository = mock(FanChatEntryRepository.class);
-		fanChatRepository = mock(FanChatRepository.class);
-		service = new FanChatEntrySaveCommandService(fanChatEntryRepository, fanChatRepository);
+		fanChatInfoRepository = mock(FanChatInfoRepository.class);
+		service = new FanChatEntrySaveCommandService(fanChatEntryRepository, fanChatInfoRepository);
 	}
 
 	@DisplayName("메시지 내용대로 신청 내역을 저장한다")
 	@Test
 	void saveEntry() {
-		FanChat fanChat = mock(FanChat.class);
+		FanChatInfo fanChatInfo = mock(FanChatInfo.class);
 		given(fanChatEntryRepository.existsByFanChatIdAndEmail(1L, EMAIL)).willReturn(false);
-		given(fanChatRepository.findById(1L)).willReturn(Optional.of(fanChat));
+		given(fanChatInfoRepository.findById(1L)).willReturn(Optional.of(fanChatInfo));
 
 		service.saveEntry(COMMAND);
 
 		ArgumentCaptor<FanChatEntry> captor = ArgumentCaptor.forClass(FanChatEntry.class);
 		verify(fanChatEntryRepository).save(captor.capture());
 		FanChatEntry saved = captor.getValue();
-		assertThat(saved.getFanChat()).isSameAs(fanChat);
+		assertThat(saved.getFanChatInfo()).isSameAs(fanChatInfo);
 		assertThat(saved.getEmail()).isEqualTo(EMAIL);
 		assertThat(saved.getNickname()).isEqualTo("팬");
 		assertThat(saved.getEntryOrder()).isEqualTo(3);
@@ -74,7 +74,7 @@ class FanChatEntrySaveCommandServiceTest {
 	@DisplayName("팬 채팅이 없으면 FAN_CHAT_NOT_FOUND 예외가 발생한다")
 	@Test
 	void throwWhenFanChatNotFound() {
-		given(fanChatRepository.findById(1L)).willReturn(Optional.empty());
+		given(fanChatInfoRepository.findById(1L)).willReturn(Optional.empty());
 
 		assertThatThrownBy(() -> service.saveEntry(COMMAND))
 			.isInstanceOf(DomainException.class)

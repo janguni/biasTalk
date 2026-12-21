@@ -43,7 +43,7 @@ public class FanChatEntry { // TODO: 주기적으로 삭제 ?
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "fan_chat_id", nullable = false)
-	private FanChat fanChat;
+	private FanChatInfo fanChatInfo;
 
 	@Column(name = "email", nullable = false, length = MAX_EMAIL_LENGTH)
 	private String email;
@@ -68,8 +68,8 @@ public class FanChatEntry { // TODO: 주기적으로 삭제 ?
 	@LastModifiedDate
 	private LocalDateTime modDate;
 
-	public FanChatEntry(FanChat fanChat, String email, String nickname, int entryOrder, LocalDateTime appliedAt) {
-		if (fanChat == null) {
+	public FanChatEntry(FanChatInfo fanChatInfo, String email, String nickname, int entryOrder, LocalDateTime appliedAt) {
+		if (fanChatInfo == null) {
 			throw new IllegalArgumentException("팬 채팅이 없습니다.");
 		}
 		if (email == null || email.isBlank()) {
@@ -85,7 +85,7 @@ public class FanChatEntry { // TODO: 주기적으로 삭제 ?
 			throw new IllegalArgumentException("신청 일시가 없습니다.");
 		}
 
-		this.fanChat = fanChat;
+		this.fanChatInfo = fanChatInfo;
 		this.email = email;
 		this.nickname = nickname;
 		this.status = FanChatEntryStatus.APPLIED;

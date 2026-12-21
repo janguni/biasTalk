@@ -5,5 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface FanChatEntryJpaRepository extends JpaRepository<FanChatEntry, Long> {
 
-	boolean existsByFanChatIdAndEmail(Long fanChatId, String email);
+	boolean existsByFanChatInfoIdAndEmail(Long fanChatId, String email);
 }

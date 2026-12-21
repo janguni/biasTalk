@@ -1,13 +1,13 @@
 package com.example.biasTalk.domain.fanchat.repository;
 
-import com.example.biasTalk.domain.fanchat.model.FanChat;
+import com.example.biasTalk.domain.fanchat.model.FanChatInfo;
 import com.example.biasTalk.domain.fanchat.model.FanChatEntry;
 import org.springframework.lang.NonNull;
 
 public interface FanChatEntryRepository {
-    FanChatEntry save(FanChatEntry fanChat);
+    FanChatEntry save(FanChatEntry fanChatEntry);
 
-    long countByFanChatId(@NonNull FanChat fanChat);
+    long countByFanChatId(@NonNull FanChatInfo fanChatInfo);
 
     /**
      * 팬 채팅 신청 내역 존재 확인

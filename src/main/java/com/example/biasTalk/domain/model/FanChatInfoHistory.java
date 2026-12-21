@@ -1,6 +1,6 @@
 package com.example.biasTalk.domain.model;
 
-import com.example.biasTalk.domain.fanchat.model.FanChat;
+import com.example.biasTalk.domain.fanchat.model.FanChatInfo;
 import com.example.biasTalk.enums.FanChatStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -13,11 +13,11 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "fan_chat_history")
+@Table(name = "fan_chat_info_history")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EntityListeners(AuditingEntityListener.class)
-public class FanChatHistory {
+public class FanChatInfoHistory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,7 +25,7 @@ public class FanChatHistory {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "fan_chat_id", nullable = false)
-    private FanChat fanChat;
+    private FanChatInfo fanChatInfo;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 1)
@@ -35,8 +35,8 @@ public class FanChatHistory {
     @Column(updatable = false)
     private LocalDateTime createdDate; // 이력이 기록된 시간
 
-    public FanChatHistory(FanChat fanChat) {
-        this.fanChat = fanChat;
-        this.status = fanChat.getStatus();
+    public FanChatInfoHistory(FanChatInfo fanChatInfo) {
+        this.fanChatInfo = fanChatInfo;
+        this.status = fanChatInfo.getStatus();
     }
 }
